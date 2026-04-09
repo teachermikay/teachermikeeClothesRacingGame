@@ -1,0 +1,370 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Stitch Race: Clothes Vocabulary</title>
+    <style>
+        /* --- CSS STYLING --- */
+        :root {
+            --pastel-blue: #e0f2ff;
+            --pastel-pink: #fff0f5;
+            --mint: #e2fce6;
+            --header-bg: #ffffff;
+            /* Header Font: Bold Rounded System Font */
+            --header-font: "Arial Rounded MT Bold", "Helvetica Rounded", Arial, sans-serif;
+            /* Question Font: Comic Sans System Font */
+            --question-font: "Comic Sans MS", "Comic Sans", "Apple Chancery", cursive;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #fdf6ff;
+            height: 100vh;
+            width: 100vw;
+            user-select: none;
+            font-family: var(--header-font);
+        }
+
+        /* Overlays & Headers - Using BOLD System Font */
+        #startOverlay, #winnerOverlay, header, #bigStartBtn, .header-btn, #winnerText, .play-again-btn {
+            font-family: var(--header-font);
+            font-weight: bold;
+        }
+
+        #bigStartBtn {
+            padding: 30px 60px;
+            font-size: 4rem;
+            background-color: #ffcfdf;
+            border: 5px solid #ffb7ce;
+            border-radius: 40px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        header {
+            height: 10%;
+            background: var(--header-bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .header-btn {
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            border-radius: 15px;
+            background: #ffffff;
+            border: 2px solid #ffcfdf;
+            margin-right: 10px;
+            color: #555;
+            cursor: pointer;
+        }
+
+        /* Question Interface - Using COMIC SANS */
+        .play-area, .option-btn {
+            font-family: var(--question-font) !important;
+        }
+
+        .game-container {
+            display: flex;
+            height: 90%;
+            width: 100%;
+        }
+
+        .team-zone {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        #teamA { background-color: var(--pastel-blue); }
+        #teamB { background-color: var(--pastel-pink); }
+
+        .divider { width: 6px; background: #eee; }
+
+        /* Race Track */
+        .race-track {
+            height: 100px;
+            background: white;
+            border-radius: 50px;
+            position: relative;
+            border: 4px dashed #cbd5e0;
+            margin-bottom: 20px;
+        }
+
+        .character {
+            height: 70px;
+            position: absolute;
+            left: 5%;
+            top: 50%;
+            margin-top: -35px;
+            transition: left 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 5;
+        }
+
+        .finish-line {
+            position: absolute;
+            right: 15px;
+            top: 10px;
+            bottom: 10px;
+            width: 15px;
+            background: repeating-linear-gradient(0deg, #000, #000 10px, #fff 10px, #fff 20px);
+            border-radius: 5px;
+        }
+
+        /* Play Area */
+        .image-display {
+            height: 220px;
+            background: white;
+            padding: 15px;
+            border-radius: 35px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.03);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            border: 4px solid #f0f0f0;
+        }
+
+        .image-display img { max-height: 100%; width: auto; border-radius: 20px; }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 90%;
+        }
+
+        .option-btn {
+            padding: 20px;
+            font-size: 2rem;
+            background: white;
+            border: 3px solid #eee;
+            border-radius: 25px;
+            color: #444;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #eee;
+        }
+
+        .option-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        /* Animations */
+        .jump { animation: stitchJump 0.5s ease; }
+        @keyframes stitchJump {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-70px); }
+        }
+
+        .winner-jump { animation: winJump 0.6s infinite; }
+        @keyframes winJump {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-50px) scale(1.1); }
+        }
+
+        .shake { animation: shake 0.5s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-15px); }
+            75% { transform: translateX(15px); }
+        }
+
+        .hidden { display: none !important; }
+
+        #winnerText { font-size: 5rem; color: #555; margin: 10px 0; }
+        .poppers { font-size: 6rem; }
+        .play-again-btn { 
+            font-size: 2.2rem; 
+            padding: 15px 50px; 
+            border-radius: 30px; 
+            background: #caffbf; 
+            border: 4px solid #b5e48c;
+            margin-top: 30px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="startOverlay">
+        <button id="bigStartBtn" onclick="beginGame()">START RACE</button>
+    </div>
+
+    <div id="winnerOverlay" class="hidden">
+        <div class="poppers">🎉✨🎉</div>
+        <h1 id="winnerText">WINNER!</h1>
+        <div id="winnerDisplay"></div>
+        <button onclick="resetGame()" class="play-again-btn">PLAY AGAIN</button>
+    </div>
+
+    <header>
+        <div>
+            <button class="header-btn" onclick="resetGame()">RESET</button>
+            <button class="header-btn" onclick="shuffleGame()">SHUFFLE</button>
+        </div>
+        <div style="font-size: 1.5rem; color: #555;">
+            Music: <input type="checkbox" id="musicToggle" checked onchange="toggleMusic()" style="transform: scale(1.8); margin-left: 10px;">
+        </div>
+    </header>
+
+    <main class="game-container">
+        <section id="teamA" class="team-zone">
+            <div class="race-track">
+                <div class="finish-line"></div>
+                <img src="blue-stitch.png" id="stitchA" class="character" alt="Blue Stitch">
+            </div>
+            <div class="play-area">
+                <div class="image-display" id="displayA"></div>
+                <div class="options" id="optionsA"></div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <section id="teamB" class="team-zone">
+            <div class="race-track">
+                <div class="finish-line"></div>
+                <img src="pink-stitch.png" id="stitchB" class="character" alt="Pink Stitch">
+            </div>
+            <div class="play-area">
+                <div class="image-display" id="displayB"></div>
+                <div class="options" id="optionsB"></div>
+            </div>
+        </section>
+    </main>
+
+    <audio id="bgMusic" src="background-music.mp3" loop></audio>
+    <audio id="correctSfx" src="correct.mp3"></audio>
+    <audio id="wrongSfx" src="wrong.mp3"></audio>
+    <audio id="winnerSfx" src="winner.mp3"></audio>
+
+    <script>
+        const words = [
+            { name: 'dress', img: 'dress.png' },
+            { name: 'T-shirt', img: 'tshirt.png' },
+            { name: 'sweater', img: 'sweater.png' },
+            { name: 'skirt', img: 'skirt.png' },
+            { name: 'pants', img: 'pants.png' },
+            { name: 'shorts', img: 'shorts.png' },
+            { name: 'sneakers', img: 'sneakers.png' },
+            { name: 'socks', img: 'socks.png' }
+        ];
+
+        let scoreA = 0;
+        let scoreB = 0;
+        const winSteps = 10;
+        let gameActive = false;
+
+        function beginGame() {
+            document.getElementById('startOverlay').classList.add('hidden');
+            gameActive = true;
+            const music = document.getElementById('bgMusic');
+            if (document.getElementById('musicToggle').checked) {
+                music.play().catch(() => console.log("Audio waiting"));
+            }
+            shuffleGame();
+        }
+
+        function loadRound(team) {
+            const display = document.getElementById(`display${team}`);
+            const optionsCont = document.getElementById(`options${team}`);
+            const randomWord = words[Math.floor(Math.random() * words.length)];
+            
+            display.innerHTML = `<img src="${randomWord.img}" alt="clothes">`;
+            optionsCont.innerHTML = '';
+
+            let choices = [randomWord.name];
+            while(choices.length < 4) {
+                let r = words[Math.floor(Math.random() * words.length)].name;
+                if(!choices.includes(r)) choices.push(r);
+            }
+            choices.sort(() => Math.random() - 0.5);
+
+            choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = choice;
+                btn.onclick = () => checkAnswer(team, choice, randomWord.name);
+                optionsCont.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(team, selected, correct) {
+            if (!gameActive) return;
+            if (selected === correct) {
+                document.getElementById('correctSfx').play();
+                moveStitch(team);
+                loadRound(team);
+            } else {
+                document.getElementById('wrongSfx').play();
+                const zone = document.getElementById(`team${team}`);
+                zone.classList.add('shake');
+                setTimeout(() => zone.classList.remove('shake'), 500);
+            }
+        }
+
+        function moveStitch(team) {
+            const stitch = document.getElementById(`stitch${team}`);
+            stitch.classList.remove('jump');
+            void stitch.offsetWidth; 
+            stitch.classList.add('jump');
+
+            if (team === 'A') {
+                scoreA++;
+                stitch.style.left = (5 + (scoreA * 8.5)) + "%";
+                if (scoreA >= winSteps) endGame("BLUE STITCH WINS!", "blue-stitch.png");
+            } else {
+                scoreB++;
+                stitch.style.left = (5 + (scoreB * 8.5)) + "%";
+                if (scoreB >= winSteps) endGame("PINK STITCH WINS!", "pink-stitch.png");
+            }
+        }
+
+        function endGame(winnerName, stitchImg) {
+            gameActive = false;
+            document.getElementById('bgMusic').pause();
+            document.getElementById('winnerSfx').play();
+            const overlay = document.getElementById('winnerOverlay');
+            document.getElementById('winnerText').innerText = winnerName;
+            document.getElementById('winnerDisplay').innerHTML = `<img src="${stitchImg}" class="winner-jump" style="height:250px">`;
+            overlay.classList.remove('hidden');
+        }
+
+        function resetGame() {
+            scoreA = 0; scoreB = 0; gameActive = false;
+            document.getElementById('stitchA').style.left = "5%";
+            document.getElementById('stitchB').style.left = "5%";
+            document.getElementById('winnerOverlay').classList.add('hidden');
+            document.getElementById('startOverlay').classList.remove('hidden');
+        }
+
+        function shuffleGame() {
+            if(!gameActive) return;
+            loadRound('A');
+            loadRound('B');
+        }
+
+        function toggleMusic() {
+            const music = document.getElementById('bgMusic');
+            document.getElementById('musicToggle').checked ? music.play() : music.pause();
+        }
+    </script>
+</body>
+</html>
